@@ -37,7 +37,7 @@ Simply run
 
 > python3 basecases.py
 
-to verify the base cases for the induction in Lemmas. Running it took around 10 min on my laptop.
+to verify the base cases for the induction in Lemmas 4.5, 5.3 and 6.2. Running it took around 10 min on my laptop.
 
 #### **lin_ineq_implications.lean** and **GOR-comparison.nb** 
 These should be self-explanatory once you have Lean and Mathematica installed on your system. 
