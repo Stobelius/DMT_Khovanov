@@ -5,7 +5,7 @@ This is a code repository/data bank for the paper *Morse matchings and Khovanov 
 3. The short files **basecases.py** and **GOR-comparison.nb** verify the base cases for the inductions in Lemmas 4.5, 5.3 and 6.2 and in Proposition 4.9.
 4. The file **lin_ineq_implications.lean** contains lean verified statements, which are of the form: (a set of linear inequalities) implies (a linear inequality). These are used as parts of proofs in Theorem 1.2, Corollary 4.2, Proposition 4.10 and Lemma 6.2.
 
-The file **braidalgo-py** implements Algorithm 2 and 4 from the article and its main functionalities are described in Section 3.
+The file **braidalgo.py** implements Algorithm 2 and 4 from the article and its main functionalities are described in Section 3.
 
 ## How to use:
 #### **braidalgo.py**
