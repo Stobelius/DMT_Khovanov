@@ -163,7 +163,6 @@ def generate_next_enhanced_words(set_of_enh_words,concatenated_braid_word):
         if(smoothing_of_last_crossing_created_loop(concatenated_braid_word,enh_word+"0")):
             new_words.add(enh_word+"x")
             new_words.add(enh_word + "y")
-            #print("asdasdasd")
         else:
             new_words.add(enh_word+"0")
         
@@ -181,11 +180,9 @@ def generate_all_enhanced_words(braid_word):
     
     for i in range(len(braid_word)):
         
-        #print("asd")
         all_enhanced_words=generate_next_enhanced_words(all_enhanced_words,braid_word[:(i+1)])  
         
         print(braid_word[:i+1])
-        #print(all_enhanced_words)  
         
     return all_enhanced_words
 
@@ -495,7 +492,7 @@ def concatenated_isopair(braid_word,enh_word,L,u):
 
 
 #def generate_words_and_possible_matching_list(set_of_enh_words, concatenated_braid_word):
-
+#maybe add an optimized version of cell generation here
 
 
 
@@ -518,11 +515,6 @@ def remove_L_u_matched_words_from_set(set_of_enh_words,braid_word,L,u):
             set_of_enh_words.remove(potential_match)
             #######Code can be inserted here to see, what kind of arrows are matched in certain braids
             
-            #if(L<u-4):
-            #    print(str(L) + "asd " +str(u))
-            #    print(word)
-            #    print(potential_match)
-            #    print("")
         else:
             remaining_words.add(word)
             
@@ -538,16 +530,8 @@ def generate_next_unmatched_words(set_of_enh_words, concatenated_braid_word):
     
     for L in range(u,-1,-1):
         
-
-        #uncomment this to try for lexicographic match
-        #if not( L==u):
-        #    continue
-        #print("")
-        #print(L)
-
-        #print(len(new_words))
         new_words=remove_L_u_matched_words_from_set(new_words,concatenated_braid_word,L,u)
-        #print(len(new_words))
+        
     return new_words
 
 #This is obsolate, since I will be using generate unmatched cell history in order to check paths    
@@ -563,7 +547,7 @@ def generate_unmatched_cell_history(braid_word):
     for i in range(len(braid_word)):
         history.append(generate_next_unmatched_words(history[i],braid_word[:(i+1)]))  
         print(braid_word[:i+1]) #THIS WORKS AS A PROGRESS BAR 
-        #print(len(history[len(history)-1]))
+        
     return history
 
 def generate_lex_unmatched_words(braid_word):
@@ -586,115 +570,6 @@ def generate_lex_unmatched_words(braid_word):
     
     return lex_unmatched
     
-
-
-####################### Optimisation which did not make it faster here
-"""
-
-def remove_L_u_matched_words_from_set_v2(set_of_enh_word_pairs,braid_word,L,u):
-    remaining_words=set()
-
-    filtered_pairs = set()
-
-    for pair in set_of_enh_word_pairs:
-        _, second_element = pair 
-        if L in second_element:
-            filtered_pairs.add(pair)
-
-
-    #Does not 
-
-    while(len(filtered_pairs)>0):
-        word=filtered_pairs.pop()
-
-        potential_match=isopair(braid_word,word[0],L,u)
-
-        if not (potential_match==None):
-            #match_inside_the_set=False
-            for pair in set_of_enh_word_pairs:
-                if potential_match==pair[0]:
-                    set_of_enh_word_pairs.remove(pair)
-                    set_of_enh_word_pairs.remove(word)
-                    match_inside_the_set=True
-                    #print("asd")
-                    break
-
-    return set_of_enh_word_pairs
-
-def potential_L_matchings_max_u(braid_word, enh_word):
-    #returns a set of potentials which can be reached with merge or rev-split
-    potentials=set()
-    if enh_word[len(enh_word)-1]=="0" or enh_word[len(enh_word)-1]=="1":
-        return frozenset(potentials)
-    if len(braid_word)==0 or len(braid_word)==1:
-        return frozenset(potentials)
-
-    
-    y_pos=len(braid_word) -1
-    if(y_pos==0):
-        return False    
-    x_pos=x_position_of_crossing(braid_word,y_pos)
-    
-    points_along_circle=array_of_positions_from_edge((x_pos,y_pos),(x_pos+1,y_pos),braid_word,enh_word)
-
-    #print(points_along_circle)
-
-    for point in points_along_circle:
-        
-        x_of_crossing_at=x_position_of_crossing(braid_word,point[1])
-        if x_of_crossing_at==point[0]:
-            potentials.add(point[1])
-        if x_of_crossing_at==point[0]+1:
-            potentials.add(point[1])
-        
-        x_of_crossing_below=x_position_of_crossing(braid_word,point[1]-1)
-        if x_of_crossing_below==point[0]:
-            potentials.add(point[1]-1)
-        if x_of_crossing_below==point[0]+1:
-            potentials.add(point[1]-1)
-    
-    #Do x and y filtering here also
-    potentials=frozenset(potentials)
-    return potentials
-
-
-
-
-#def generate next  unmatched words while removing L=u words
-
-
-
-def generate_next_unmatched_words_v2(set_of_enh_words, concatenated_braid_word):
-    if(len(concatenated_braid_word)==1):
-        return {"0","1"}
-    new_words=generate_next_enhanced_words(set_of_enh_words,concatenated_braid_word)
-    new_word_pairs=set()
-
-    for word in new_words:
-        word_pair=(word,potential_L_matchings_max_u(concatenated_braid_word,word))
-        #print(type(word_pair))
-        #print(word_pair[1])
-        #print(type(word_pair[1]))
-        new_word_pairs.add(word_pair)
-
-
-    u=len(concatenated_braid_word) -1
-    
-    for L in range(u,-1,-1):
-        
-        new_word_pairs=remove_L_u_matched_words_from_set_v2(new_word_pairs,concatenated_braid_word,L,u)
-
-        #print(L)
-        #print(new_word_pairs)
-    
-    filtered_words=set()
-
-    for pair in new_word_pairs:
-        filtered_words.add(pair[0])
-
-    return filtered_words
-
-"""
 
 ################## Homological and quantum degree on cells
 
@@ -776,8 +651,6 @@ def single_connectivity(braid_word,enh_word,coord):
                 return (coord[0]+1,coord[1])
         #general case 
         #might have a problem with length 1 braid
-        #print("looping from")
-        #print(coord)
         path=array_of_positions_from_edge(coord,(coord[0],coord[1]+1),braid_word,enh_word)
         return path[len(path)-1]
     
@@ -792,9 +665,6 @@ def single_connectivity(braid_word,enh_word,coord):
             return (coord[0]+1,coord[1])
     #general case 
     #might have a problem with length 1 braid
-    #print("looping from")
-    #print(coord)
-    #print(enh_word)
     path=array_of_positions_from_edge(coord,(coord[0],coord[1]-1),braid_word,enh_word)
     return path[len(path)-1]
 
@@ -1027,7 +897,6 @@ def next_step_down(braid_word,enh_word,previous_L,unmatched_cells_history):
     if not enh_word in unmatched_cells_history[len(unmatched_cells_history)-1]:
         print("something is fishy")
         print(enh_word)
-        #print((unmatched_cells_history[len(unmatched_cells_history)-1]).pop())
     return -1
 
 
@@ -1089,9 +958,6 @@ def zig_zag_paths_from2(braid_word,enh_word,unmatched_cells_history,hdeg_max_qde
                 continue
 
             next_down=next_step_down(braid_word,up_word,L,unmatched_cells_history)
-            #down2=next_step_down2(braid_word,up_word,L,unmatched_cells_history,None)
-            #if next_down!=down2:
-            #    print("asddasdsaadssaddddddddddddddddddddddddddddddddd")
             
 
             if next_down==-2: #the vertex is not matched up and thus not down. Hence the paths cannot continue.
@@ -1134,8 +1000,6 @@ def zig_zag_paths_from2(braid_word,enh_word,unmatched_cells_history,hdeg_max_qde
 
     path_dictionary=update_dict_from_vertex2(enh_word,len(enh_word),dict())
     
-    #To do this hdeg by hdeg, I could have the previous command run in a for loop of  and pass the path dictionary allways to the next one.
-    #this function would need to return all paths and in the function generate all zig-zag paths I would need to take some unions  
 
 
 
@@ -1153,16 +1017,11 @@ def zig_zag_paths_from2(braid_word,enh_word,unmatched_cells_history,hdeg_max_qde
 
             
 def generate_all_zig_zag_paths(braid, history):
-    #time1=time.time()
-    
-    #history=generate_unmatched_cell_history(braid)
     unmatched_words=history[len(history)-1]
     size=len(unmatched_words)   
 
     time2=time.time()
 
-    #print("unmatched cells found: " + str(size))
-    #print("time elapsed in generating unmatched cells: " + str(time2-time1))
 
     hdeg_to_max_qdeg=hdeg_to_maximal_qdeg(braid,unmatched_words)
     hdeg_to_max_ones=hdeg_to_maximal_ones(braid,unmatched_words)
@@ -1179,7 +1038,6 @@ def generate_all_zig_zag_paths(braid, history):
         zig_zags[word]=zig_zag_paths_from2(braid,word,history,hdeg_to_max_qdeg,hdeg_to_max_ones)
         total_path_count+=len(zig_zags[word])
         
-        #print(len(zig_zags[word]))
 
         paths_done=paths_done+1
         text = f"finding paths between unmatched cells: {round((paths_done*100)/size)}%"
@@ -1191,7 +1049,6 @@ def generate_all_zig_zag_paths(braid, history):
     print("total number of paths found: "+ str(total_path_count))
     print("time elapsed in generating paths: " + str(time3-time2))
     
-    #print(hdeg_to_max_ones)
 
     return zig_zags
 
@@ -1201,11 +1058,6 @@ def generate_all_zig_zag_paths(braid, history):
 def updown_next_steps(braid,cell,history):
     fake_previous_u=-1
 
-    """
-    #Testing:
-    if cell=="0yxx":
-        return ["0xxy"]
-    """
 
 
     for i in range(1,len(braid)+1):    
@@ -1256,98 +1108,9 @@ def verify_acyclicity(braid, history):
 
     while(len(verified)!=0):
         cell=verified.pop()
-        #print(cell)
 
         verified.add(cell)
         verified=verify(verified,cell)
-
-
-
-
-
-
-
-
-
-####################################### CLEAN THESE UP AT SOME POINT
-"""
-def calc_and_save_T4_paths(twistnumber):
-
-    braid=twistnumber*"abc"
-    file_path="Torus4braid_paths/new4string"+str(twistnumber)+"twist.pkl"
-    zig_zags=None  
-    if os.path.exists(file_path):
-        pass
-    else:      
-        zig_zags=generate_all_zig_zag_paths(braid)
-        with open(file_path, 'wb') as file:
-            pickle.dump(zig_zags, file)
-
-
-def calc_and_save_T4_cells(twistnumber):
-    braid=twistnumber*"abc"
-    file_path="Torusbraid_cell_dumps/4string"+str(twistnumber)+"twist.pkl"
-    if os.path.exists(file_path):
-        pass
-    else:      
-        history=generate_unmatched_cell_history(braid)
-        with open(file_path, 'wb') as file:
-            pickle.dump(history, file)
-
-def calc_and_save_T5_cells(twistnumber):
-    braid=twistnumber*"abcd"
-    file_path="Torus5braids/5string"+str(twistnumber)+"twistLhack.pkl"
-    if os.path.exists(file_path):
-        pass
-    else:      
-        history=generate_unmatched_cell_history(braid)
-        with open(file_path, 'wb') as file:
-            pickle.dump(history, file)
-
-def calc_and_save_T6_cells(twistnumber):
-    braid=twistnumber*"abcde"
-    file_path="Torus6braids/6string"+str(twistnumber)+".pkl"
-    if os.path.exists(file_path):
-        pass
-    else:      
-        history=generate_unmatched_cell_history(braid)
-        with open(file_path, 'wb') as file:
-            pickle.dump(history, file)
-
-
-
-def save_the_snake(twistnumber):
-    braid=(4*twistnumber)*"abc"
-
-    history=generate_unmatched_cell_history(braid)
-
-
-
-    snake=twistnumber*"101011x0011x"
-    
-    unmatched_words=history[-1]
-    
-    #hdeg_to_max_qdeg=hdeg_to_maximal_qdeg(braid,unmatched_words)
-    hdeg_to_max_qdeg=dict()
-    hdeg_to_max_qdeg[hdeg_of_word(braid,snake)]=qdeg_of_word(braid,snake)+3
-    #slightly scared that I made something aweful here
-
-    hdeg_to_max_ones=hdeg_to_maximal_ones(braid,unmatched_words)
-    
-    zig_zags={}
-    zig_zags[snake]=zig_zag_paths_from2(braid,snake,history,hdeg_to_max_qdeg,hdeg_to_max_ones)
-
-
-    output_file_path="Torus4braid_paths/snake"+str(twistnumber)+"twist.pkl"
-      
-    if os.path.exists(output_file_path):
-        pass
-    else:      
-        with open(output_file_path, 'wb') as file:
-            pickle.dump(zig_zags, file)
-"""
-
-
 
 
 #repeating code in a bad style
